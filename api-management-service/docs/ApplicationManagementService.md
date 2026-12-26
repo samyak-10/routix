@@ -2,7 +2,7 @@
 
 ## 1.1 Overview & Architecture Boundaries
 
-![Routix Project Overview](docs/diagrams/01-routix-project-overview.png)
+![Routix Project Overview](diagrams/01-routix-project-overview.png)
 
 **Routix** is a multi-tenant API management platform split into three microservices so configuration writes, live request proxying, and observability never block each other.
 
