@@ -657,12 +657,7 @@ Part 7 summarizes local prerequisites, build/startup commands, verified behavior
 
 ## Contents
 - [7.1 Local Prerequisites and Startup](#71-local-prerequisites-and-startup)
-- [7.2 Build and Test Verification](#72-build-and-test-verification)
-- [7.3 Functional Verification Scope](#73-functional-verification-scope)
-- [7.4 Implementation Status](#74-implementation-status)
-- [7.5 Known Gaps and Technical Debt](#75-known-gaps-and-technical-debt)
-- [7.6 Cross-Service Boundaries](#76-cross-service-boundaries)
-- [7.7 Summary](#77-summary)
+
 
 ## 7.1 Local Prerequisites and Startup
 
