@@ -43,7 +43,7 @@ In a multi-tenant setup where organizations expose multiple APIs, managing route
 
 ## 1.4 High-Level Architecture of AMS
 
-![Routix AMS High-Level Architecture](docs/diagrams/04-ams-high-level-architecture.png)
+![Routix AMS High-Level Architecture](diagrams/04-ams-high-level-architecture.png)
 
 AMS uses a layered [Spring Boot](https://docs.spring.io/spring-boot/reference/) architecture. Requests enter through REST controllers, execute business logic in services, and persist via [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/) into `routix_ams`.
 
@@ -57,7 +57,7 @@ AMS uses a layered [Spring Boot](https://docs.spring.io/spring-boot/reference/) 
 
 ## 1.5 Technology Stack
 
-![Routix AMS Technology Stack](docs/diagrams/05-ams-technology-stack.png)
+![Routix AMS Technology Stack](diagrams/05-ams-technology-stack.png)
 
 | Category | Technology | Role |
 | :--- | :--- | :--- |
@@ -124,7 +124,7 @@ AMS uses `routix_ams` (`jdbc:mysql://localhost:3306/routix_ams`) as a relational
 
 ## 2.2 Entity Relationship Model
 
-![Routix AMS Database Entity Relationship Diagram](docs/diagrams/08-ams-database-erd.png)
+![Routix AMS Database Entity Relationship Diagram](diagrams/08-ams-database-erd.png)
 
 | Relationship | Cardinality / Rule |
 | :--- | :--- |
@@ -424,7 +424,7 @@ Part 4 documents the REST APIs implemented in **Routix API Management Service (A
     - `409 Conflict`: `OrganizationAlreadyExistsException`, `UsernameAlreadyExistsException`.
 
 ## 4.2 Organization APIs
-![Routix AMS – OrganizationController Flow](docs/diagrams/11-ams-organization-controller-flow.png)
+![Routix AMS – OrganizationController Flow](diagrams/11-ams-organization-controller-flow.png)
 
 Base path: `/api/organizations` (`OrganizationController`)
 
@@ -443,7 +443,7 @@ Base path: `/api/organizations` (`OrganizationController`)
 - **`OrganizationResponse`:** `id`, `name`, `slug`, `status`, `createdAt`, `updatedAt`.
 
 ## 4.3 Management User APIs
-![Routix AMS – ManagementUserController Flow](docs/diagrams/12-ams-management-user-controller-flow.png)
+![Routix AMS – ManagementUserController Flow](diagrams/12-ams-management-user-controller-flow.png)
 
 Base path: `/api/management-users` (`ManagementUserController`)
 
@@ -459,7 +459,7 @@ Base path: `/api/management-users` (`ManagementUserController`)
 - **`ManagementUserResponse`:** `id`, `username`, `organizationId`, `role`, `enabled`, `createdAt`, `updatedAt`.
 
 ## 4.4 API Route APIs
-![Routix AMS – ApiRouteController Flow](docs/diagrams/13-ams-api-route-controller-flow.png)
+![Routix AMS – ApiRouteController Flow](diagrams/13-ams-api-route-controller-flow.png)
 
 Base path: `/api/organizations/{organizationId}/routes` (`ApiRouteController`)
 
@@ -479,7 +479,7 @@ Base path: `/api/organizations/{organizationId}/routes` (`ApiRouteController`)
 - **Checks:** Organization must exist and be `ACTIVE` on create; `routeId` must be unique per organization; `allowedMethods` are trimmed, uppercased, and validated against `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`.
 
 >>>this diagram For AuditController
-![Routix AMS – AuditController Flow](docs/diagrams/14-ams-audit-controller-flow.png)
+![Routix AMS – AuditController Flow](diagrams/14-ams-audit-controller-flow.png)
 
 
 ## 4.5 Route History APIs
@@ -577,7 +577,7 @@ AMS models domain notifications with the Java record `com.routix.apimanagement.e
 *(Broker partition count, replication factor, and Docker container/network names are environment-level details not present in the shared `application.properties` or `pom.xml`.)*
 
 ## 5.5 Transactional Event Publishing
-![Routix AMS – Configuration Versioning and Event Publishing](docs/diagrams/09-ams-configuration-event-flow.png)
+![Routix AMS – Configuration Versioning and Event Publishing](diagrams/09-ams-configuration-event-flow.png)
 
 `ApiRouteService` publishes `RouteConfigurationChangedEvent` via Spring's `ApplicationEventPublisher` inside the `@Transactional` method. `RouteConfigurationEventPublisher.publish(...)` is annotated with:
 
