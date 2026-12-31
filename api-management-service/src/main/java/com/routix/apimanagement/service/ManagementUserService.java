@@ -1,3 +1,4 @@
+
 package com.routix.apimanagement.service;
 
 import com.routix.apimanagement.dto.request.CreateManagementUserRequest;
@@ -13,6 +14,7 @@ import com.routix.apimanagement.repository.ManagementUserRepository;
 import com.routix.apimanagement.repository.OrganizationRepository;
 import com.routix.apimanagement.repository.RoleRepository;
 import jakarta.persistence.EntityManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,18 +28,23 @@ public class ManagementUserService {
     private final RoleRepository roleRepository;
     private final EntityManager entityManager;
     private final AuditService auditService;
+    private final PasswordEncoder passwordEncoder;
 
     public ManagementUserService(
             ManagementUserRepository managementUserRepository,
             OrganizationRepository organizationRepository,
             RoleRepository roleRepository,
-            EntityManager entityManager, AuditService auditService) {
+            EntityManager entityManager,
+            AuditService auditService,
+            PasswordEncoder passwordEncoder
+    ) {
 
         this.managementUserRepository = managementUserRepository;
         this.organizationRepository = organizationRepository;
         this.roleRepository = roleRepository;
         this.entityManager = entityManager;
         this.auditService = auditService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -78,6 +85,7 @@ public class ManagementUserService {
     }
 
     private void validateUsername(String username) {
+
         if (managementUserRepository.existsByUsername(username)) {
             throw new UsernameAlreadyExistsException(username);
         }
@@ -109,7 +117,9 @@ public class ManagementUserService {
     }
 
     private Organization resolveOrganization(
-            String roleName, Long organizationId) {
+            String roleName,
+            Long organizationId
+    ) {
 
         if ("PLATFORM_ADMIN".equals(roleName)) {
 
@@ -139,7 +149,8 @@ public class ManagementUserService {
     }
 
     private ManagementUser prepareManagementUser(
-            CreateManagementUserRequest request) {
+            CreateManagementUserRequest request
+    ) {
 
         String roleName = request.getRole().trim().toUpperCase();
 
@@ -155,6 +166,9 @@ public class ManagementUserService {
         ManagementUser user = new ManagementUser();
 
         user.setUsername(request.getUsername());
+        user.setPasswordHash(
+                passwordEncoder.encode(request.getPassword())
+        );
         user.setOrganization(organization);
         user.setRole(role);
         user.setEnabled(true);
@@ -164,7 +178,8 @@ public class ManagementUserService {
 
     @Transactional
     public ManagementUserResponse createManagementUser(
-            CreateManagementUserRequest request) {
+            CreateManagementUserRequest request
+    ) {
 
         ManagementUser user = prepareManagementUser(request);
 
@@ -186,9 +201,9 @@ public class ManagementUserService {
         return mapToResponse(savedUser);
     }
 
-
     private ManagementUserResponse persistManagementUser(
-            ManagementUser user) {
+            ManagementUser user
+    ) {
 
         ManagementUser savedUser =
                 managementUserRepository.saveAndFlush(user);

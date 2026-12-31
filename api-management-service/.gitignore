@@ -4,6 +4,10 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+
+# JWT private keystore
+src/main/resources/routix-jwt.p12
+
 ### STS ###
 .apt_generated
 .classpath

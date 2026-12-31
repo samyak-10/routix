@@ -1,7 +1,12 @@
+
 package com.routix.apimanagement.controller;
 
+import com.routix.apimanagement.dto.request.CreateManagementUserRequest;
 import com.routix.apimanagement.dto.response.ManagementUserResponse;
 import com.routix.apimanagement.service.ManagementUserService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +22,13 @@ public class ManagementUserController {
         this.managementUserService = managementUserService;
     }
 
+    @PostMapping
+    public ResponseEntity<ManagementUserResponse> createManagementUser(
+            @Valid @RequestBody CreateManagementUserRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(managementUserService.createManagementUser(request));
+    }
 
     @GetMapping("/{id}")
     public ManagementUserResponse getUserById(@PathVariable Long id) {
@@ -27,6 +39,4 @@ public class ManagementUserController {
     public List<ManagementUserResponse> getAllUsers() {
         return managementUserService.getAllUsers();
     }
-
-
 }

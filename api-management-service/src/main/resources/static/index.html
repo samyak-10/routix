@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routix | API Management</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- Login Screen -->
+<section id="loginPage" class="login-page">
+    <div class="login-card">
+        <div class="brand">
+            <h1>ROUTIX<span>.</span></h1>
+            <p>API Management Platform</p>
+        </div>
+
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to manage your APIs.</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username"
+                       placeholder="Enter your username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                       placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" id="loginButton">Sign In</button>
+            <p id="loginError" class="error-message"></p>
+        </form>
+    </div>
+</section>
+
+<!-- Dashboard -->
+<section id="dashboardPage" class="dashboard hidden">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>ROUTIX<span>.</span></h2>
+            <small>Management Console</small>
+        </div>
+
+        <nav>
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="#" class="nav-link active" data-section="overview">
+                Overview
+            </a>
+
+            <a href="#" class="nav-link" data-section="organizations">
+                Organizations
+            </a>
+
+            <a href="#" class="nav-link" data-section="routes">
+                API Routes
+            </a>
+
+            <a href="#" class="nav-link" data-section="users">
+                Management Users
+            </a>
+
+            <a href="#" class="nav-link" data-section="audit">
+                Audit Logs
+            </a>
+        </nav>
+
+        <button id="logoutButton" class="logout-button">Sign Out</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2 id="pageTitle">Overview</h2>
+                <p>Manage your Routix API platform</p>
+            </div>
+
+            <div class="user-info">
+                <span id="loggedInUsername">User</span>
+                <span id="loggedInRole">Role</span>
+            </div>
+        </header>
+
+        <div class="content-area">
+
+            <section id="overviewSection" class="content-section">
+                <h2>Platform Overview</h2>
+                <p class="section-description">
+                    Welcome to your API management workspace.
+                </p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total Organizations</p>
+                        <h3 id="organizationCount">--</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total API Routes</p>
+                        <h3 id="routeCount">--</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Management Users</p>
+                        <h3 id="userCount">--</h3>
+                    </div>
+                </div>
+            </section>
+
+            <section id="organizationsSection"
+                     class="content-section hidden">
+                <h2>Organizations</h2>
+                <p class="section-description">
+                    Manage organizations registered on Routix.
+                </p>
+                <div id="organizationsContent"></div>
+            </section>
+
+            <section id="routesSection" class="content-section hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+                    <div>
+                        <h2>API Routes</h2>
+                        <p class="section-description">
+                            Configure and manage API routes.
+                        </p>
+                    </div>
+                    <button type="button" id="openCreateRouteBtn" onclick="openRouteForm()">
+                        + Create Route
+                    </button>
+                </div>
+
+                <!-- Route Create / Edit Form (hidden until opened) -->
+                <div id="routeFormContainer" class="stat-card hidden" style="margin: 16px 0;">
+                    <h3 id="routeFormTitle" style="margin-top: 0;">Create API Route</h3>
+                    <form id="routeForm" style="display: grid; gap: 12px; max-width: 560px;">
+                        <div class="form-group" id="routeOrgGroup">
+                            <label for="rfOrgId">Organization</label>
+                            <select id="rfOrgId"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rfName">Route Name</label>
+                            <input type="text" id="rfName"
+                                   placeholder="e.g. Orders Service" required>
+                        </div>
+
+                        <div class="form-group" id="routeIdGroup">
+                            <label for="rfRouteId">Route ID</label>
+                            <input type="text" id="rfRouteId"
+                                   placeholder="e.g. orders-api" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rfPathPattern">Path Pattern</label>
+                            <input type="text" id="rfPathPattern"
+                                   placeholder="/api/orders/**" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rfTargetBaseUrl">Target Base URL</label>
+                            <input type="url" id="rfTargetBaseUrl"
+                                   placeholder="http://localhost:9000" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rfAllowedMethods">Allowed Methods (comma-separated)</label>
+                            <input type="text" id="rfAllowedMethods"
+                                   placeholder="GET,POST,PUT,DELETE" value="GET" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="form-group">
+                                <label for="rfRequestsPerMinute">Requests Per Minute</label>
+                                <input type="number" id="rfRequestsPerMinute"
+                                       min="1" value="60" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rfResponseTimeoutMs">Response Timeout (ms)</label>
+                                <input type="number" id="rfResponseTimeoutMs"
+                                       min="100" value="5000" required>
+                            </div>
+                        </div>
+
+                        <p id="routeFormError" class="error-message" style="margin: 0;"></p>
+
+                        <div style="display: flex; gap: 8px;">
+                            <button type="submit" id="routeSubmitBtn">Create Route</button>
+                            <button type="button" onclick="closeRoutePanel()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Dynamic Panel for Header Rules & Route History -->
+                <div id="routePanel"></div>
+
+                <!-- Routes Table -->
+                <div id="routesContent"></div>
+            </section>
+
+            <section id="usersSection" class="content-section hidden">
+                <h2>Management Users</h2>
+                <p class="section-description">
+                    Manage platform and organization users.
+                </p>
+                <div id="usersContent"></div>
+            </section>
+
+            <section id="auditSection" class="content-section hidden">
+                <h2>Audit Logs</h2>
+                <p class="section-description">
+                    Review management activities.
+                </p>
+                <div id="auditContent"></div>
+            </section>
+
+        </div>
+    </main>
+</section>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
