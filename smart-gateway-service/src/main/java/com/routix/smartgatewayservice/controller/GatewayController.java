@@ -3,6 +3,8 @@ package com.routix.smartgatewayservice.controller;
 
 import com.routix.smartgatewayservice.dto.model.CompiledRoute;
 import com.routix.smartgatewayservice.dto.model.GatewayRoute;
+import com.routix.smartgatewayservice.event.ApiTrafficEvent;
+import com.routix.smartgatewayservice.event.ApiTrafficEventProducer;
 import com.routix.smartgatewayservice.service.GatewayRequestForwarder;
 import com.routix.smartgatewayservice.service.GatewayRequestHandler;
 import com.routix.smartgatewayservice.service.HeaderProcessor;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
+
 @RestController
 public class GatewayController {
 
@@ -26,17 +30,20 @@ public class GatewayController {
     private final GatewayRequestForwarder requestForwarder;
     private final HeaderProcessor headerProcessor;
     private final RateLimitService rateLimitService;
+    private final ApiTrafficEventProducer eventProducer;
 
     public GatewayController(
             GatewayRequestHandler requestHandler,
             GatewayRequestForwarder requestForwarder,
             HeaderProcessor headerProcessor,
-            RateLimitService rateLimitService
+            RateLimitService rateLimitService,
+            ApiTrafficEventProducer eventProducer
     ) {
         this.requestHandler = requestHandler;
         this.requestForwarder = requestForwarder;
         this.headerProcessor = headerProcessor;
         this.rateLimitService = rateLimitService;
+        this.eventProducer = eventProducer;
     }
 
     @RequestMapping("/**")
@@ -57,7 +64,6 @@ public class GatewayController {
         CompiledRoute compiledRoute =
                 requestHandler.findRoute(requestPath, requestMethod);
 
-        // Apply Redis-based rate limiting
         GatewayRoute route = compiledRoute.getRoute();
 
         String clientIp = request.getRemoteAddr();
@@ -71,11 +77,9 @@ public class GatewayController {
         String remainingPath =
                 compiledRoute.extractRemainingPath(requestPath);
 
-        String targetBaseUrl =
-                compiledRoute.getRoute().getTargetBaseUrl();
+        String targetBaseUrl = route.getTargetBaseUrl();
 
-        String targetPathPrefix =
-                compiledRoute.getRoute().getTargetPathPrefix();
+        String targetPathPrefix = route.getTargetPathPrefix();
 
         String targetUrl = targetBaseUrl.replaceAll("/+$", "")
                 + "/"
@@ -94,11 +98,13 @@ public class GatewayController {
 
         HttpHeaders processedHeaders = headerProcessor.processRequestHeaders(
                 headers,
-                compiledRoute.getRoute().getHeaderRules()
+                route.getHeaderRules()
         );
 
         HttpHeaders filteredHeaders =
                 headerProcessor.filterRequestHeaders(processedHeaders);
+
+        long startTime = System.nanoTime();
 
         try {
 
@@ -108,13 +114,32 @@ public class GatewayController {
                             targetUrl,
                             filteredHeaders,
                             body,
-                            compiledRoute.getRoute().getResponseTimeoutMs()
+                            route.getResponseTimeoutMs()
                     );
+
+            long responseTimeMs =
+                    (System.nanoTime() - startTime) / 1_000_000;
+
+            ApiTrafficEvent event = new ApiTrafficEvent();
+
+            event.setOrganizationId(
+                    route.getOrganizationId() == null
+                            ? null
+                            : String.valueOf(route.getOrganizationId())
+            );
+            event.setRouteId(route.getRouteId());
+            event.setPath(requestPath);
+            event.setHttpMethod(requestMethod);
+            event.setStatusCode(downstreamResponse.getStatusCode().value());
+            event.setResponseTimeMs(responseTimeMs);
+            event.setTimestamp(LocalDateTime.now());
+
+            eventProducer.publish(event);
 
             HttpHeaders processedResponseHeaders =
                     headerProcessor.processResponseHeaders(
                             downstreamResponse.getHeaders(),
-                            compiledRoute.getRoute().getHeaderRules()
+                            route.getHeaderRules()
                     );
 
             HttpHeaders filteredResponseHeaders =
